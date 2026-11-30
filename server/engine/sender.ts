@@ -47,17 +47,21 @@ async function sendOne(ctx: Ctx, mb: any): Promise<boolean> {
   const now = ctx.now();
   if ((await sentLast24h(ctx, mb.id)) >= mailboxCap(mb, now)) return false;
 
-  // Follow-ups first, then new leads; only campaigns this mailbox belongs to
+  // Follow-ups first, then new leads; only campaigns this mailbox belongs to.
+  // Campaigns take turns (rank within each campaign), so one big campaign can't starve the others.
   const candidates = await ctx.db.query(
-    `SELECT cl.id AS cl_id, cl.status AS cl_status, cl.next_step, cl.mailbox_id, cl.campaign_id, cl.created_at AS cl_created,
-            l.*, c.id AS c_id
-       FROM campaign_leads cl
-       JOIN campaigns c ON c.id = cl.campaign_id
-       JOIN leads l ON l.id = cl.lead_id
-      WHERE c.status = 'running' AND cl.status IN ('queued','active') AND cl.next_send_at <= $1
-        AND (cl.mailbox_id = $2 OR (cl.mailbox_id IS NULL AND EXISTS (
-              SELECT 1 FROM campaign_mailboxes cm WHERE cm.campaign_id = c.id AND cm.mailbox_id = $2)))
-      ORDER BY (cl.status = 'active') DESC, cl.next_send_at ASC
+    `SELECT * FROM (
+       SELECT cl.id AS cl_id, cl.status AS cl_status, cl.next_step, cl.mailbox_id, cl.campaign_id, cl.created_at AS cl_created,
+              l.*, c.id AS c_id,
+              row_number() OVER (PARTITION BY cl.campaign_id, (cl.status = 'active') ORDER BY cl.next_send_at ASC) AS camp_rank
+         FROM campaign_leads cl
+         JOIN campaigns c ON c.id = cl.campaign_id
+         JOIN leads l ON l.id = cl.lead_id
+        WHERE c.status = 'running' AND cl.status IN ('queued','active') AND cl.next_send_at <= $1
+          AND (cl.mailbox_id = $2 OR (cl.mailbox_id IS NULL AND EXISTS (
+                SELECT 1 FROM campaign_mailboxes cm WHERE cm.campaign_id = c.id AND cm.mailbox_id = $2)))
+     ) t
+      ORDER BY (cl_status = 'active') DESC, camp_rank ASC, random()
       LIMIT 25`,
     [now, mb.id],
   );
