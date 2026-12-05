@@ -303,6 +303,17 @@ export function apiRouter(ctx: Ctx) {
       sets.push(`${k} = $${vals.length}`);
     }
     if (sets.length) await db.query(`UPDATE campaigns SET ${sets.join(', ')} WHERE id = $1`, vals);
+    // Schedule changed: leads the sender pushed to the next window start (always on a 15-minute mark)
+    // may now be sendable sooner, e.g. after turning weekends on. Release them; the sender re-checks the window.
+    const scheduleKeys = ['send_days', 'window_start', 'window_end', 'timezone', 'use_lead_timezone'] as const;
+    if (scheduleKeys.some((k) => body[k] !== undefined)) {
+      await db.query(
+        `UPDATE campaign_leads SET next_send_at = now()
+          WHERE campaign_id = $1 AND status IN ('queued','active') AND next_send_at > now()
+            AND (status = 'queued' OR (date_part('second', next_send_at) = 0 AND date_part('minute', next_send_at)::int % 15 = 0))`,
+        [req.params.id],
+      );
+    }
     res.json(await fullCampaign(String(req.params.id)));
   }));
 
