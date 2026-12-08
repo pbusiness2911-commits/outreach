@@ -4,7 +4,7 @@ import { inWindow, nextWindowStart, scheduleNext, randomBetween, isValidTimezone
 import { buildMime, newMessageId } from '../lib/mime.js';
 import { GmailError } from '../lib/gmail.js';
 import { makeToken } from '../lib/tokens.js';
-import { isRoleAddress } from '../lib/verify.js';
+import { isRoleAddress, isGuessedEmail, GUESSED_HOLD } from '../lib/verify.js';
 import { syncMailbox } from './sync.js';
 
 /** Today's sending cap for a mailbox, including gradual ramp-up. */
@@ -140,6 +140,8 @@ async function deliver(ctx: Ctx, mb: any, campaign: any, lead: any, cl: any, pre
   if (v === 'invalid') return finish(ctx, cl.id, 'skipped', `email invalid: ${lead.verification_detail || ''}`).then(() => false);
   if (v === 'catch_all' && !campaign.allow_catch_all) return finish(ctx, cl.id, 'skipped', 'catch-all domain (allow in campaign settings)').then(() => false);
   if (v === 'risky' && ctx.fullVerification && !campaign.allow_unverified) return finish(ctx, cl.id, 'skipped', `risky email: ${lead.verification_detail || ''}`).then(() => false);
+  // A guessed address that no verifier has confirmed never gets a first email (these bounce at 15%+).
+  if (cl.next_step === 0 && v !== 'valid' && !campaign.allow_unverified && isGuessedEmail(lead.custom)) return finish(ctx, cl.id, 'skipped', GUESSED_HOLD).then(() => false);
 
   // 3. Make sure we've seen the latest replies before a follow-up
   if (cl.next_step > 0) {

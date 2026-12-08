@@ -70,3 +70,12 @@ export async function verifyEmail(email: string): Promise<VerifyResult> {
   if (r === 'invalid' || r === 'disposable') return { status: 'invalid', detail: r };
   return { status: 'risky', detail: r || 'unknown' };
 }
+
+export const GUESSED_HOLD = 'held: guessed email, not verified';
+
+/** True when the lead file itself says the address was guessed from a name pattern, not confirmed. */
+export function isGuessedEmail(custom: any): boolean {
+  if (!custom || typeof custom !== 'object') return false;
+  if (String(custom.priority || '').toLowerCase() === 'verify first') return true;
+  return /unproven|best-guess|pattern guess/i.test(`${custom.emailType || ''} ${custom.emailConfidence || ''}`);
+}

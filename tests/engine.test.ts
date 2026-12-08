@@ -117,6 +117,8 @@ describe('sending engine', () => {
     await add('bad@nowhere.com', 'invalid');
     await add('dnc@ok.com', 'valid');
     await add('new@ok2.com', 'unverified');
+    const g = (await db.query(`INSERT INTO leads(email, domain, first_name, verification_status, custom) VALUES ('guess@real.com','real.com','X','risky','{"priority":"Verify first"}') RETURNING id`))[0];
+    await db.query(`INSERT INTO campaign_leads(campaign_id, lead_id, next_send_at) VALUES ($1,$2,'2020-01-01')`, [c.id, g.id]);
     await db.query(`INSERT INTO suppressions(value, kind, reason) VALUES ('dnc@ok.com','email','unsubscribed')`);
     for (let i = 0; i < 5; i++) await sendTick(ctx);
     expect(mail.sent).toHaveLength(0);
@@ -124,6 +126,7 @@ describe('sending engine', () => {
     expect(rows).toEqual([
       { email: 'bad@nowhere.com', status: 'skipped' },
       { email: 'dnc@ok.com', status: 'unsubscribed' },
+      { email: 'guess@real.com', status: 'skipped' },
       { email: 'info@shop.com', status: 'skipped' },
       { email: 'new@ok2.com', status: 'queued' },
     ]);
