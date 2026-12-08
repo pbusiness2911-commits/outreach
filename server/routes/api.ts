@@ -14,6 +14,7 @@ import { mailboxCap, sentLast24h } from '../engine/sender.js';
 import { dnsTick } from '../engine/health.js';
 import { syncMailbox } from '../engine/sync.js';
 import { freshText } from '../lib/classify.js';
+import { newsletterApi } from './newsletter.js';
 
 const wrap = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   fn(req, res).catch(next);
@@ -728,6 +729,8 @@ export function apiRouter(ctx: Ctx) {
     }
     res.json(await settings(db));
   }));
+
+  r.use('/newsletter', newsletterApi(ctx));
 
   r.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });

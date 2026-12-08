@@ -8,18 +8,30 @@ function sign(data: string) {
 }
 
 /** Token for unsubscribe / tracking links: "<kind>.<id>.<sig>". Can't be guessed or altered. */
-export function makeToken(kind: 'u' | 'o' | 'c', id: number) {
+export type TokenKind = 'u' | 'o' | 'c' | 'nu' | 'no' | 'nc' | 'nk';
+
+export function makeToken(kind: TokenKind, id: number) {
   const data = `${kind}.${id.toString(36)}`;
   return `${data}.${sign(data)}`;
 }
 
-export function readToken(token: string, kind: 'u' | 'o' | 'c'): number | null {
+export function readToken(token: string, kind: TokenKind): number | null {
   const [k, id, sig] = token.split('.');
   if (k !== kind || !id || !sig) return null;
   const expected = sign(`${k}.${id}`);
   if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
   const n = parseInt(id, 36);
   return Number.isFinite(n) ? n : null;
+}
+
+/** Short signature for any value (e.g. a tracked link), so it can't be swapped for another. */
+export function signValue(data: string) {
+  return sign(`v.${data}`);
+}
+
+export function checkValue(data: string, sig: string | undefined) {
+  const expected = sign(`v.${data}`);
+  return !!sig && sig.length === expected.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
 }
 
 export function sessionValue() {

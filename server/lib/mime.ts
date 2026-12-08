@@ -13,6 +13,7 @@ export interface OutgoingEmail {
   references?: string | null;
   unsubscribeUrl?: string | null;
   unsubscribeMailto?: string | null;
+  replyTo?: string | null;
 }
 
 export function newMessageId(fromEmail: string) {
@@ -37,7 +38,7 @@ function b64Lines(s: string) {
 
 /** Builds a raw RFC 5322 message. Plain text unless html is given (then multipart/alternative). */
 export function buildMime(e: OutgoingEmail): string {
-  for (const v of [e.to, e.fromEmail, e.subject]) if (/[\r\n]/.test(v)) throw new Error('Header injection blocked');
+  for (const v of [e.to, e.fromEmail, e.subject, e.replyTo || '']) if (/[\r\n]/.test(v)) throw new Error('Header injection blocked');
   const headers = [
     `From: ${address(e.fromEmail, e.fromName)}`,
     `To: ${address(e.to, e.toName)}`,
@@ -46,6 +47,7 @@ export function buildMime(e: OutgoingEmail): string {
     `Message-ID: ${e.messageId}`,
     'MIME-Version: 1.0',
   ];
+  if (e.replyTo) headers.push(`Reply-To: ${e.replyTo}`);
   if (e.inReplyTo) headers.push(`In-Reply-To: ${e.inReplyTo}`);
   if (e.references) headers.push(`References: ${e.references}`);
   const unsub = [e.unsubscribeMailto && `<mailto:${e.unsubscribeMailto}?subject=unsubscribe>`, e.unsubscribeUrl && `<${e.unsubscribeUrl}>`].filter(Boolean);

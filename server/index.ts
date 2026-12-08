@@ -8,6 +8,7 @@ import type { Ctx } from './engine/context.js';
 import { startWorker } from './engine/worker.js';
 import { apiRouter } from './routes/api.js';
 import { publicRouter } from './routes/public.js';
+import { newsletterPublicRouter } from './routes/newsletter-public.js';
 import { mountMcp } from './mcp.js';
 
 const problems = assertConfig();
@@ -47,13 +48,14 @@ app.use(express.urlencoded({ extended: false }));
 
 app.get('/healthz', (_req, res) => res.json({ ok: true }));
 app.use(publicRouter(ctx));
+app.use('/n', newsletterPublicRouter(ctx));
 app.use('/api', apiRouter(ctx));
 if (config.apiKey) mountMcp(app, db);
 
 const clientDir = path.resolve('dist/client');
 if (fs.existsSync(clientDir)) {
   app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
-  app.get(/^\/(?!api\/|u\/|t\/).*/, (_req, res) => {
+  app.get(/^\/(?!api\/|u\/|t\/|n\/).*/, (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(clientDir, 'index.html'));
   });

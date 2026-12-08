@@ -13,11 +13,14 @@ import { Leads } from './pages/Leads';
 import { Mailboxes } from './pages/Mailboxes';
 import { Suppressions } from './pages/Suppressions';
 import { Settings } from './pages/Settings';
+import { Newsletter } from './pages/Newsletter';
+import { NewsletterIssue } from './pages/NewsletterIssue';
 
 const NAV = [
   ['/', 'Dashboard'],
   ['/campaigns', 'Campaigns'],
   ['/inbox', 'Unibox'],
+  ['/newsletter', 'Newsletter'],
   ['/leads', 'Leads'],
   ['/mailboxes', 'Mailboxes'],
   ['/do-not-contact', 'Do not contact'],
@@ -64,6 +67,8 @@ function App() {
           <Route path="/mailboxes" element={<Mailboxes />} />
           <Route path="/do-not-contact" element={<Suppressions />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/newsletter/issues/:id" element={<NewsletterIssue />} />
+          <Route path="/newsletter/*" element={<Newsletter />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>

@@ -206,6 +206,30 @@ function buildServer(db: Db) {
     bounce_min_sends: z.number().int().min(10).optional().describe('…once at least this many emails were sent'),
   }, (a) => call('PUT', '/settings', a), true);
 
+  // ---------- newsletter ----------
+  tool('newsletter_overview', 'Newsletter: subscriber counts, 30-day growth, open and click rates, settings and anything blocking sending.', {}, () => call('GET', '/newsletter/overview'));
+  tool('newsletter_list_subscribers', 'Newsletter subscribers (100 per page). Filter by search text, status or tag.', {
+    q: z.string().optional(), status: z.enum(['active', 'pending', 'unsubscribed', 'bounced']).optional(), tag: z.string().optional(), page: z.number().int().min(0).optional(),
+  }, (a) => call('GET', `/newsletter/subscribers${qs(a)}`));
+  tool('newsletter_add_subscribers', 'Add people to the newsletter list. ONLY for people who asked to receive it (never cold leads); confirm that with the user first. People who unsubscribed or bounced are skipped.', {
+    subscribers: z.array(z.object({ email: z.string(), first_name: z.string().optional(), last_name: z.string().optional() })).min(1).max(2000),
+    tags: z.array(z.string()).optional(),
+    welcome: z.boolean().optional().describe('Also send the welcome email'),
+  }, (a) => call('POST', '/newsletter/subscribers', { ...a, confirmed_opt_in: true }), true);
+  tool('newsletter_list_issues', 'All newsletter issues with status and results (sent, opened, clicked, unsubscribed).', {}, () => call('GET', '/newsletter/issues'));
+  tool('newsletter_get_issue', 'One issue: content, audience size, results, link clicks.', { issue_id: id }, (a) => call('GET', `/newsletter/issues/${a.issue_id}`));
+  tool('newsletter_save_issue', 'Create a draft issue, or update one that is still a draft (give issue_id). Body is Markdown: ## headings, **bold**, [text](url), - lists, --- line, ![alt](https image), [[Button text|https://link]], {{first_name|there}}. Nothing is sent.', {
+    issue_id: id.optional(), subject: z.string().max(200).optional(), preview_text: z.string().max(200).optional(), body: z.string().optional(),
+    audience_tag: z.string().nullable().optional().describe('Send only to subscribers with this tag; null for everyone'),
+  }, ({ issue_id, ...rest }) => (issue_id ? call('PUT', `/newsletter/issues/${issue_id}`, rest) : call('POST', '/newsletter/issues', rest)), true);
+  tool('newsletter_send_test', 'Send one issue to a single address as a test, subject prefixed [TEST]. Use the user\'s own address.', { issue_id: id, to: z.string().email() }, (a) =>
+    call('POST', `/newsletter/issues/${a.issue_id}/test`, { to: a.to }), true);
+  tool('newsletter_send_issue', 'Send an issue to every active subscriber (or schedule it). ONLY call after the user approved this exact issue and audience in chat.', {
+    issue_id: id, scheduled_at: z.string().optional().describe('ISO time to send at; leave out to send now'),
+  }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/send`, a.scheduled_at ? { scheduled_at: a.scheduled_at } : {}), true);
+  tool('newsletter_pause_issue', 'Pause an issue that is sending.', { issue_id: id }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/pause`, {}), true);
+  tool('newsletter_resume_issue', 'Resume a paused issue.', { issue_id: id }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/resume`, {}), true);
+
   // ---------- deletions (permanent: only after the user confirmed in chat) ----------
   tool('delete_campaign', 'Permanently delete a campaign and its stats (leads stay in the lead list). Running campaigns must be paused first. Only call after the user confirmed in chat.', { campaign_id: id }, (a) =>
     call('DELETE', `/campaigns/${a.campaign_id}`), true);

@@ -2,6 +2,7 @@ import type { Ctx } from './context.js';
 import { logEvent } from './context.js';
 import { sendTick } from './sender.js';
 import { syncTick } from './sync.js';
+import { newsletterTick } from './newsletter.js';
 import { healthTick, dnsTick, verifyTick } from './health.js';
 
 type Job = { name: string; everyMs: number; run: (ctx: Ctx) => Promise<unknown>; last: number; running: boolean };
@@ -10,6 +11,7 @@ type Job = { name: string; everyMs: number; run: (ctx: Ctx) => Promise<unknown>;
 export function startWorker(ctx: Ctx, opts: { usePgLock: boolean }) {
   const jobs: Job[] = [
     { name: 'send', everyMs: 20_000, run: sendTick, last: 0, running: false },
+    { name: 'newsletter', everyMs: 20_000, run: newsletterTick, last: 0, running: false },
     { name: 'sync', everyMs: 60_000, run: syncTick, last: 0, running: false },
     { name: 'verify', everyMs: 30_000, run: (c) => verifyTick(c), last: 0, running: false },
     { name: 'health', everyMs: 10 * 60_000, run: healthTick, last: 0, running: false },

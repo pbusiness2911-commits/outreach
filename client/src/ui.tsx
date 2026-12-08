@@ -30,6 +30,7 @@ const STATUS_STYLES: Record<string, string> = {
   paused: 'bg-amber-100 text-amber-800', queued: 'bg-slate-100 text-slate-700', draft: 'bg-slate-100 text-slate-700', unverified: 'bg-slate-100 text-slate-700',
   completed: 'bg-slate-200 text-slate-700', sending: 'bg-sky-100 text-sky-800', catch_all: 'bg-amber-100 text-amber-800', risky: 'bg-amber-100 text-amber-800',
   error: 'bg-red-100 text-red-800', bounced: 'bg-red-100 text-red-800', invalid: 'bg-red-100 text-red-800', unsubscribed: 'bg-red-50 text-red-700',
+  scheduled: 'bg-sky-100 text-sky-800', sent: 'bg-green-100 text-green-800', pending: 'bg-amber-100 text-amber-800', failed: 'bg-red-100 text-red-800', unknown: 'bg-amber-100 text-amber-800',
   skipped: 'bg-slate-100 text-slate-500', stopped: 'bg-slate-100 text-slate-500', not_interested: 'bg-slate-100 text-slate-500',
 };
 

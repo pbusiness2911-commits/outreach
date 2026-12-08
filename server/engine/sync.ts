@@ -2,6 +2,7 @@ import { Ctx, logEvent, suppress, FREE_MAIL_DOMAINS } from './context.js';
 import { classify, parseAddress, bouncedAddress, isHardBounce, wantsUnsubscribe, freshText } from '../lib/classify.js';
 import { GmailError } from '../lib/gmail.js';
 import { config } from '../config.js';
+import { handleNewsletterInbound } from './newsletter.js';
 
 /** Reads new inbox mail for one mailbox: detects replies, bounces, auto-replies and unsubscribe requests. */
 export async function syncMailbox(ctx: Ctx, mb: any): Promise<number> {
@@ -65,7 +66,7 @@ export async function handleInbound(ctx: Ctx, mb: any, m: { id: string; threadId
         if (r.length) cl = await getCl(ctx, r[0].id);
       }
     }
-    if (!cl) return false;
+    if (!cl) return handleNewsletterInbound(ctx, mb, m, kind, from, subject);
     await storeInbound(ctx, mb, m, cl, 'bounce', from, subject);
     if (isHardBounce(m.text)) {
       await suppress(ctx.db, cl.email, 'email', 'bounced');
@@ -85,7 +86,7 @@ export async function handleInbound(ctx: Ctx, mb: any, m: { id: string; threadId
     );
     if (r.length) cl = await getCl(ctx, r[0].id);
   }
-  if (!cl) return false; // not related to outreach: leave it alone
+  if (!cl) return handleNewsletterInbound(ctx, mb, m, kind, from, subject); // not cold outreach: maybe the newsletter, else left alone
 
   await storeInbound(ctx, mb, m, cl, kind, from, subject);
   const refs = { mailbox_id: mb.id, campaign_id: cl.campaign_id, lead_id: cl.lead_id };
