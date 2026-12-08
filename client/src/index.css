@@ -1,39 +1,71 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
 
+/* Colours taken from conversionlabs.agency */
 @theme {
   --color-brand: #1a6faf;
+  --color-brand-deep: #125685;
+  --color-brand-light: #59b2ec;
+  --color-brand-wash: #e0edf8;
   --color-brand-dark: #0a131b;
+  --color-navy: #0b131c;
+  --color-navy-soft: #16232f;
+  --color-navy-line: #21323f;
   --color-ok: #37bc6d;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ok-deep: #128a3f;
+  --color-ok-wash: #e0f2e7;
+  --color-ink: #0a131b;
+  --color-ink-soft: #3f4e5c;
+  --color-line: #dbe3ec;
+  --color-paper: #f3f6fa;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: #cfe4f6;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c3cfdb transparent;
+  }
+}
+
+.brand-line {
+  background: linear-gradient(90deg, #f0803c, #e85c6a, #7b6bd6, #3b9ce0);
 }
 
 @utility btn {
-  @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white hover:bg-brand/90;
+  @apply btn bg-brand text-white shadow-sm shadow-brand/30 hover:bg-brand-deep;
 }
 @utility btn-dark {
-  @apply btn bg-brand-dark text-white hover:bg-brand-dark/90;
+  @apply btn bg-navy text-white hover:bg-navy-soft;
 }
 @utility btn-ghost {
-  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+  @apply btn border border-line bg-white text-ink-soft hover:border-slate-300 hover:bg-paper;
 }
 @utility btn-danger {
   @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
 }
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium tracking-wide text-slate-500 uppercase;
+  @apply mb-1.5 block text-[11px] font-bold tracking-wider text-ink-soft/80 uppercase;
 }
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white;
+  @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(10,31,51,0.04),0_10px_28px_-18px_rgba(10,31,51,0.18)];
 }
 @utility th {
-  @apply px-4 py-2.5 text-left text-xs font-medium tracking-wide text-slate-500 uppercase;
+  @apply bg-paper/60 px-4 py-3 text-left text-[11px] font-bold tracking-wider text-ink-soft/80 uppercase;
 }
 @utility td {
-  @apply px-4 py-3 text-sm;
+  @apply px-4 py-3.5 text-sm;
 }

@@ -657,16 +657,22 @@ export function apiRouter(ctx: Ctx) {
     const filter = String(req.query.filter || 'all');
     const rows = await db.query(
       `SELECT DISTINCT ON (m.campaign_lead_id) m.campaign_lead_id AS cl_id, m.id, m.kind, m.subject, m.body, m.read, m.created_at,
+              (count(*) FILTER (WHERE NOT m.read) OVER (PARTITION BY m.campaign_lead_id))::int AS unread,
               l.id AS lead_id, l.email, l.first_name, l.last_name, l.company, l.interest, c.name AS campaign, mb.email AS mailbox
          FROM messages m JOIN leads l ON l.id = m.lead_id LEFT JOIN campaigns c ON c.id = m.campaign_id LEFT JOIN mailboxes mb ON mb.id = m.mailbox_id
         WHERE m.direction = 'in' AND m.kind IN ('reply','auto_reply')
         ORDER BY m.campaign_lead_id, m.created_at DESC`,
     );
     let list = rows.sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at));
-    if (filter === 'unread') list = list.filter((x: any) => !x.read);
+    if (filter === 'unread') list = list.filter((x: any) => x.unread > 0);
     if (filter === 'interested') list = list.filter((x: any) => x.interest === 'interested' || x.interest === 'meeting_booked');
     if (filter === 'replies') list = list.filter((x: any) => x.kind === 'reply');
     res.json(list.map((x: any) => ({ ...x, preview: freshText(x.body || '').slice(0, 200) })));
+  }));
+  // Total unread replies, for the badge in the menu. One cheap count.
+  r.get('/inbox-unread', wrap(async (_req, res) => {
+    const row = (await db.query(`SELECT count(*)::int AS n FROM messages WHERE direction = 'in' AND kind IN ('reply','auto_reply') AND NOT read`))[0];
+    res.json({ unread: row?.n || 0 });
   }));
   r.get('/inbox/:clId', wrap(async (req, res) => {
     const msgs = await db.query(`SELECT * FROM messages WHERE campaign_lead_id = $1 AND status IN ('sent','unknown') ORDER BY created_at`, [req.params.clId]);

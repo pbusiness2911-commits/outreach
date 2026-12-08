@@ -36,14 +36,14 @@ const STATUS_STYLES: Record<string, string> = {
 
 export function Badge({ value }: { value?: string | null }) {
   if (!value) return null;
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[value] || 'bg-slate-100 text-slate-700'}`}>{value.replace(/_/g, ' ')}</span>;
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLES[value] || 'bg-slate-100 text-slate-700'}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />{value.replace(/_/g, ' ')}</span>;
 }
 
 export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-brand-dark">{title}</h1>
+    <div className="mx-auto max-w-7xl px-8 py-8">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[26px] font-extrabold tracking-tight text-ink">{title}</h1>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
       {children}
@@ -54,17 +54,17 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string; tone?: 'ok' | 'warn' | 'bad' }) {
   const color = tone === 'bad' ? 'text-red-600' : tone === 'warn' ? 'text-amber-600' : tone === 'ok' ? 'text-green-700' : 'text-brand-dark';
   return (
-    <div className="card p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold ${color}`}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
+    <div className="card p-5">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft/80">{label}</div>
+      <div className={`mt-2 text-3xl font-extrabold tracking-tight tabular-nums ${color}`}>{value}</div>
+      {hint && <div className="mt-1 text-xs text-ink-soft/80">{hint}</div>}
     </div>
   );
 }
 
 export function Alert({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'error' | 'ok'; children: ReactNode }) {
   const s = { info: 'border-sky-200 bg-sky-50 text-sky-900', warn: 'border-amber-200 bg-amber-50 text-amber-900', error: 'border-red-200 bg-red-50 text-red-900', ok: 'border-green-200 bg-green-50 text-green-900' }[tone];
-  return <div className={`rounded-lg border px-4 py-3 text-sm ${s}`}>{children}</div>;
+  return <div className={`rounded-xl border px-4 py-3 text-sm ${s}`}>{children}</div>;
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -74,10 +74,10 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-16" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy/50 p-4 pt-16 backdrop-blur-[2px]" onMouseDown={onClose}>
       <div className={`card w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} p-6 shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-lg font-bold tracking-tight">{title}</h2>
           <button className="text-slate-400 hover:text-slate-700" onClick={onClose} aria-label="Close">✕</button>
         </div>
         {children}
@@ -99,5 +99,5 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="card px-6 py-12 text-center text-sm text-slate-500">{children}</div>;
+  return <div className="card px-6 py-16 text-center text-sm text-ink-soft">{children}</div>;
 }
