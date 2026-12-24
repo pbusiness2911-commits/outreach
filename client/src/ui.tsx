@@ -39,11 +39,14 @@ export function Badge({ value }: { value?: string | null }) {
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLES[value] || 'bg-slate-100 text-slate-700'}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />{value.replace(/_/g, ' ')}</span>;
 }
 
-export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+export function Page({ title, intro, actions, children }: { title: string; intro?: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-7xl px-8 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-9">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[26px] font-extrabold tracking-tight text-ink">{title}</h1>
+        <div>
+          <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-ink">{title}</h1>
+          {intro && <p className="mt-1 max-w-2xl text-[15px] text-ink-soft">{intro}</p>}
+        </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
       {children}
@@ -54,8 +57,8 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string; tone?: 'ok' | 'warn' | 'bad' }) {
   const color = tone === 'bad' ? 'text-red-600' : tone === 'warn' ? 'text-amber-600' : tone === 'ok' ? 'text-green-700' : 'text-brand-dark';
   return (
-    <div className="card p-5">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft/80">{label}</div>
+    <div className="card h-full p-5">
+      <div className="text-sm font-semibold text-ink-soft">{label}</div>
       <div className={`mt-2 text-3xl font-extrabold tracking-tight tabular-nums ${color}`}>{value}</div>
       {hint && <div className="mt-1 text-xs text-ink-soft/80">{hint}</div>}
     </div>
@@ -74,11 +77,11 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy/50 p-4 pt-16 backdrop-blur-[2px]" onMouseDown={onClose}>
-      <div className={`card w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} p-6 shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy/50 p-4 pt-16" onMouseDown={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`card w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} p-6 shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-          <button className="text-slate-400 hover:text-slate-700" onClick={onClose} aria-label="Close">✕</button>
+          <button className="-m-2 p-2 text-ink-soft hover:text-ink" onClick={onClose} aria-label="Close">✕</button>
         </div>
         {children}
       </div>

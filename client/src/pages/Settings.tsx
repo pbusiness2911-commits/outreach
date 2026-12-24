@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLoad, Page, Toggle, Alert } from '../ui';
 import { api } from '../api';
 
-export function Settings() {
+export function Settings({ tabs }: { tabs?: ReactNode }) {
   const { data } = useLoad<any>('/settings');
   const [f, setF] = useState<any>(null);
   const [msg, setMsg] = useState('');
@@ -10,7 +10,7 @@ export function Settings() {
   if (!f) return <Page title="Settings">Loading…</Page>;
   const set = (k: string, v: any) => setF({ ...f, [k]: v });
   return (
-    <Page title="Settings">
+    <Page title="Settings">{tabs}
       <div className="card max-w-2xl space-y-4 p-6">
         <Toggle checked={f.block_role_addresses} onChange={(v) => set('block_role_addresses', v)} label="Never email role addresses" hint="info@, support@, sales@, admin@… These bounce and complain more." />
         <Toggle checked={f.require_dns} onChange={(v) => set('require_dns', v)} label="Pause mailboxes with broken SPF / DKIM / DMARC" hint="Strongly recommended" />

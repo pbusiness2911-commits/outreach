@@ -3,6 +3,7 @@ import { classify, parseAddress, bouncedAddress, isHardBounce, wantsUnsubscribe,
 import { GmailError } from '../lib/gmail.js';
 import { config } from '../config.js';
 import { handleNewsletterInbound } from './newsletter.js';
+import { handleContactInbound } from '../crm/email.js';
 
 /** Reads new inbox mail for one mailbox: detects replies, bounces, auto-replies and unsubscribe requests. */
 export async function syncMailbox(ctx: Ctx, mb: any): Promise<number> {
@@ -66,7 +67,7 @@ export async function handleInbound(ctx: Ctx, mb: any, m: { id: string; threadId
         if (r.length) cl = await getCl(ctx, r[0].id);
       }
     }
-    if (!cl) return handleNewsletterInbound(ctx, mb, m, kind, from, subject);
+    if (!cl) return (await handleContactInbound(ctx, mb, m, kind, from, subject)) || handleNewsletterInbound(ctx, mb, m, kind, from, subject);
     await storeInbound(ctx, mb, m, cl, 'bounce', from, subject);
     if (isHardBounce(m.text)) {
       await suppress(ctx.db, cl.email, 'email', 'bounced');
@@ -86,7 +87,8 @@ export async function handleInbound(ctx: Ctx, mb: any, m: { id: string; threadId
     );
     if (r.length) cl = await getCl(ctx, r[0].id);
   }
-  if (!cl) return handleNewsletterInbound(ctx, mb, m, kind, from, subject); // not cold outreach: maybe the newsletter, else left alone
+  // not cold outreach: maybe an unsubscribe for the newsletter, or someone in the CRM, else left alone
+  if (!cl) return (await handleNewsletterInbound(ctx, mb, m, kind, from, subject)) || handleContactInbound(ctx, mb, m, kind, from, subject);
 
   await storeInbound(ctx, mb, m, cl, kind, from, subject);
   const refs = { mailbox_id: mb.id, campaign_id: cl.campaign_id, lead_id: cl.lead_id };

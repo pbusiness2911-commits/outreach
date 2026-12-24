@@ -8,7 +8,7 @@ function sign(data: string) {
 }
 
 /** Token for unsubscribe / tracking links: "<kind>.<id>.<sig>". Can't be guessed or altered. */
-export type TokenKind = 'u' | 'o' | 'c' | 'nu' | 'no' | 'nc' | 'nk';
+export type TokenKind = 'u' | 'o' | 'c' | 'nu' | 'no' | 'nc' | 'nk' | 'cu' | 'ca';
 
 export function makeToken(kind: TokenKind, id: number) {
   const data = `${kind}.${id.toString(36)}`;

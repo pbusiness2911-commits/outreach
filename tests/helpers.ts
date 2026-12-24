@@ -1,10 +1,20 @@
-import { createDb, migrate, type Db } from '../server/db/db.js';
+import { createMemoryDb, migrate, type Db } from '../server/db/db.js';
 import { FakeMailClient } from '../server/lib/gmail.js';
 import type { Ctx } from '../server/engine/context.js';
 
+let ready: Blob | undefined;
+let previous: Db | undefined;
+
 export async function setup(nowIso = '2026-10-21T15:00:00Z') {
-  const db: Db = await createDb({ memory: true });
-  await migrate(db);
+  // Build the tables once per test file, then start every test from that copy. Closing the last one keeps memory low.
+  if (!ready) {
+    const first = await createMemoryDb();
+    await migrate(first);
+    ready = await first.dump();
+    await first.close();
+  }
+  await previous?.close();
+  const db: Db = (previous = await createMemoryDb(ready));
   const mail = new FakeMailClient();
   let now = new Date(nowIso);
   const ctx: Ctx = { db, mail, now: () => now, publicUrl: 'https://app.test', fullVerification: true };

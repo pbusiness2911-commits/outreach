@@ -1,5 +1,7 @@
 import type { Db, Queryable } from '../db/db.js';
 import type { MailClient } from '../lib/gmail.js';
+import type { PhoneClient } from '../crm/sms.js';
+import type { CalendarClient } from '../crm/booking.js';
 
 export interface Ctx {
   db: Db;
@@ -8,6 +10,9 @@ export interface Ctx {
   publicUrl: string;
   /** When there's no MillionVerifier key, basic-checked ("risky") leads are allowed */
   fullVerification: boolean;
+  /** Texts and calls. Left out = test mode, nothing is sent. */
+  phone?: PhoneClient;
+  calendar?: CalendarClient;
 }
 
 export async function logEvent(

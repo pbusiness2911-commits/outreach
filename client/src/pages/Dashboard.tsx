@@ -5,17 +5,17 @@ import { fmtDate, pct } from '../api';
 export function Dashboard() {
   const { data } = useLoad<any>('/dashboard');
   const { data: mbs } = useLoad<any[]>('/mailboxes');
-  if (!data) return <Page title="Dashboard">Loading…</Page>;
+  if (!data) return <Page title="Email results">Loading…</Page>;
   const t = data.totals;
   const bounceRate = t.sent_7d ? t.bounces_7d / t.sent_7d : 0;
   const max = Math.max(1, ...data.daily.map((d: any) => d.sent));
   const problems = (mbs || []).filter((m) => m.status !== 'active');
   return (
-    <Page title="Dashboard">
+    <Page title="Email results" intro="How your email campaigns are doing.">
       {problems.length > 0 && (
         <div className="mb-6">
           <Alert tone="warn">
-            {problems.length} mailbox{problems.length > 1 ? 'es are' : ' is'} not sending: {problems.map((m) => `${m.email} (${m.paused_reason || m.status})`).join('; ')}.{' '}
+            {problems.length} mailbox{problems.length > 1 ? 'es are' : ' is'} not sending.{' '}
             <Link to="/mailboxes" className="underline">Review mailboxes</Link>
           </Alert>
         </div>
@@ -24,7 +24,7 @@ export function Dashboard() {
         <Stat label="Sent today" value={t.sent_today} />
         <Stat label="Sent (7 days)" value={t.sent_7d} />
         <Stat label="Replies (7 days)" value={t.replies_7d} hint={`${pct(t.replies_7d, t.sent_7d)} reply rate`} tone="ok" />
-        <Stat label="Bounces (7 days)" value={t.bounces_7d} hint={`${pct(t.bounces_7d, t.sent_7d)} — keep under 2%`} tone={bounceRate > 0.03 ? 'bad' : bounceRate > 0.02 ? 'warn' : undefined} />
+        <Stat label="Bounces (7 days)" value={t.bounces_7d} hint={`${pct(t.bounces_7d, t.sent_7d)} of sent, keep under 2%`} tone={bounceRate > 0.03 ? 'bad' : bounceRate > 0.02 ? 'warn' : undefined} />
         <Stat label="Unread replies" value={<Link to="/inbox" className="hover:underline">{t.unread}</Link>} />
       </div>
 

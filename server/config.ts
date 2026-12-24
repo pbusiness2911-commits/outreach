@@ -22,6 +22,20 @@ export const config = {
   repliesHookUrl: env.REPLIES_HOOK_URL || '',
   ntfyTopic: env.NTFY_TOPIC || '',
   dryRun: env.DRY_RUN === 'true',
+  // Texts and calls (Twilio). Nothing is really sent until SMS_LIVE=true.
+  twilioSid: env.TWILIO_ACCOUNT_SID || '',
+  twilioToken: env.TWILIO_AUTH_TOKEN || '',
+  twilioNumbers: (env.TWILIO_NUMBERS || '').split(',').map((n) => n.trim()).filter(Boolean),
+  myPhone: env.MY_PHONE || '',
+  smsLive: env.SMS_LIVE === 'true',
+  // Facebook, Instagram and WhatsApp (Meta)
+  metaSecret: env.META_APP_SECRET || '',
+  metaVerifyToken: env.META_VERIFY_TOKEN || '',
+  metaPageToken: env.META_PAGE_TOKEN || '',
+  metaVersion: env.META_API_VERSION || 'v24.0',
+  whatsappToken: env.WHATSAPP_TOKEN || '',
+  whatsappPhoneId: env.WHATSAPP_PHONE_ID || '',
+  dataDir: env.DATA_DIR || undefined,
   production: env.NODE_ENV === 'production' || !!env.RAILWAY_ENVIRONMENT,
 };
 

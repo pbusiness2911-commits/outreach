@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLoad, Page, Badge, Empty } from '../ui';
 import { api } from '../api';
 import { toast } from '../dialogs';
+import { MessageTabs } from './crm/common';
 import icon from '../assets/icon.png';
 
 const INTEREST = [
@@ -105,11 +106,12 @@ export function Inbox() {
   const unread = list?.reduce((n, m) => n + (m.unread || 0), 0) || 0;
 
   return (
-    <Page title="Unibox" actions={unread > 0 ? <span className="rounded-full bg-brand-wash px-3 py-1 text-xs font-bold text-brand-deep">{unread} unread</span> : undefined}>
+    <Page title="Messages" actions={unread > 0 ? <span className="rounded-full bg-brand-wash px-3 py-1 text-xs font-bold text-brand-deep">{unread} unread</span> : undefined}>
+      <MessageTabs />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl border border-line bg-white p-1">
           {FILTERS.map(([f, label]) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${filter === f ? 'bg-navy text-white shadow-sm' : 'text-ink-soft hover:bg-paper'}`}>{label}</button>
+            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${filter === f ? 'bg-navy text-white' : 'text-ink-soft hover:bg-paper'}`}>{label}</button>
           ))}
         </div>
         <input className="input max-w-xs" placeholder="Search name, company or campaign" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -163,13 +165,13 @@ function Message({ m, lead }: { m: any; lead: any }) {
   const hasMore = original.length > clean.length + 20;
   const tag = m.kind === 'bounce' ? 'Bounce' : m.kind === 'auto_reply' ? 'Auto-reply' : m.kind === 'sequence' ? 'Campaign email' : null;
   return (
-    <article className={`rounded-2xl border px-5 py-4 ${out ? 'border-brand/15 bg-brand-wash/45' : 'border-line bg-white shadow-[0_6px_20px_-14px_rgba(10,31,51,0.25)]'}`}>
+    <article className={`rounded-2xl border px-5 py-4 ${out ? 'border-brand/15 bg-brand-wash/45' : 'border-line bg-white'}`}>
       <header className="mb-3 flex items-center gap-3">
         {out ? <img src={icon} alt="" className="h-8 w-8 shrink-0 rounded-full" /> : <Avatar name={nameOf(lead)} size="sm" />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="text-sm font-bold text-ink">{out ? 'You' : nameOf(lead) || m.from_email}</span>
-            {tag && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${m.kind === 'bounce' ? 'bg-red-100 text-red-700' : 'bg-white/80 text-ink-soft ring-1 ring-line'}`}>{tag}</span>}
+            {tag && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${m.kind === 'bounce' ? 'bg-red-100 text-red-700' : 'bg-white/80 text-ink-soft ring-1 ring-line'}`}>{tag}</span>}
           </div>
           <div className="truncate text-xs text-slate-500">{m.from_email}</div>
         </div>
@@ -212,12 +214,12 @@ function Thread({ clId, onChange }: { clId: number; onChange: () => void }) {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {INTEREST.map(([v, label]) => (
-            <button key={v} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${lead.interest === v ? 'bg-brand text-white shadow-sm shadow-brand/30' : 'bg-paper text-ink-soft ring-1 ring-line hover:bg-white'}`}
+            <button key={v} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${lead.interest === v ? 'bg-brand-deep text-white' : 'bg-paper text-ink-soft ring-1 ring-line hover:bg-white'}`}
               onClick={async () => { await api(`/leads/${lead.lead_id}`, { method: 'PATCH', body: { interest: lead.interest === v ? null : v } }); reload(); onChange(); }}>{label}</button>
           ))}
         </div>
       </div>
-      {lead.first_subject && <div className="border-b border-line bg-paper/60 px-6 py-2 text-xs text-ink-soft"><span className="font-bold tracking-wider uppercase">Subject</span> · {lead.first_subject}</div>}
+      {lead.first_subject && <div className="border-b border-line bg-paper/60 px-6 py-2 text-xs text-ink-soft"><span className="font-semibold">Subject</span> · {lead.first_subject}</div>}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-paper/40 px-6 py-5">
         {data.messages.map((m: any) => <Message key={m.id} m={m} lead={lead} />)}
         <div ref={end} />

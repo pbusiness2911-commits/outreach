@@ -37,9 +37,9 @@ function fromPool(pool: pg.Pool): Db {
   };
 }
 
-async function fromPglite(dataDir?: string): Promise<Db> {
+async function fromPglite(dataDir?: string, copyOf?: Blob): Promise<Db & { dump(): Promise<Blob> }> {
   const { PGlite } = await import('@electric-sql/pglite');
-  const lite = new PGlite(dataDir);
+  const lite = copyOf ? new PGlite({ loadDataDir: copyOf }) : new PGlite(dataDir);
   // PGlite runs one query at a time; serialize transactions so they never interleave
   let chain: Promise<unknown> = Promise.resolve();
   const run = <T>(fn: () => Promise<T>): Promise<T> => {
@@ -54,8 +54,12 @@ async function fromPglite(dataDir?: string): Promise<Db> {
         lite.transaction(async (t) => fn({ query: async (s, p) => (await t.query<any>(s, p as any[])).rows })),
       ),
     close: () => lite.close(),
+    dump: () => lite.dumpDataDir('none'),
   };
 }
+
+/** An in-memory database for tests, optionally started from a saved copy (much faster than building one). */
+export const createMemoryDb = (copyOf?: Blob) => fromPglite(undefined, copyOf);
 
 export async function createDb(opts: { url?: string; dataDir?: string; memory?: boolean } = {}): Promise<Db> {
   if (opts.url) {

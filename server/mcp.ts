@@ -8,6 +8,7 @@ import { config } from './config.js';
 import { validApiKey } from './lib/tokens.js';
 import { logEvent } from './engine/context.js';
 import type { Db } from './db/db.js';
+import { crmTools } from './mcp-crm.js';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -229,6 +230,8 @@ function buildServer(db: Db) {
   }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/send`, a.scheduled_at ? { scheduled_at: a.scheduled_at } : {}), true);
   tool('newsletter_pause_issue', 'Pause an issue that is sending.', { issue_id: id }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/pause`, {}), true);
   tool('newsletter_resume_issue', 'Resume a paused issue.', { issue_id: id }, (a) => call('POST', `/newsletter/issues/${a.issue_id}/resume`, {}), true);
+
+  crmTools(tool, call, qs);
 
   // ---------- deletions (permanent: only after the user confirmed in chat) ----------
   tool('delete_campaign', 'Permanently delete a campaign and its stats (leads stay in the lead list). Running campaigns must be paused first. Only call after the user confirmed in chat.', { campaign_id: id }, (a) =>

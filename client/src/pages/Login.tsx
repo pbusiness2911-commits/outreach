@@ -10,7 +10,7 @@ export function Login({ onDone }: { onDone: () => void }) {
     <div className="flex min-h-screen flex-col items-center justify-center bg-navy px-4">
       <img src={logo} alt="Conversion Labs" className="mb-8 h-12 w-auto" />
       <form
-        className="w-full max-w-sm overflow-hidden rounded-2xl bg-white p-8 shadow-2xl"
+        className="w-full max-w-sm overflow-hidden rounded-2xl bg-white p-8"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -25,8 +25,8 @@ export function Login({ onDone }: { onDone: () => void }) {
         }}
       >
         <h1 className="mb-1 text-xl font-extrabold tracking-tight">Welcome back</h1>
-        <p className="mb-6 text-sm text-ink-soft">Enter the dashboard password to open Outreach.</p>
-        <input className="input" type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
+        <p className="mb-6 text-sm text-ink-soft">Enter your password to open Conversion Hub.</p>
+        <input className="input" type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" />
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <button className="btn-primary mt-4 w-full justify-center py-2.5" disabled={busy || !password}>Log in</button>
       </form>

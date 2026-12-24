@@ -9,12 +9,15 @@ import { startWorker } from './engine/worker.js';
 import { apiRouter } from './routes/api.js';
 import { publicRouter } from './routes/public.js';
 import { newsletterPublicRouter } from './routes/newsletter-public.js';
+import { crmPublicRouter } from './routes/crm-public.js';
+import { createPhoneClient } from './crm/sms.js';
+import { GoogleCalendarClient } from './crm/booking.js';
 import { mountMcp } from './mcp.js';
 
 const problems = assertConfig();
 for (const p of problems) console.warn(`Config warning: ${p}`);
 
-const db = await createDb({ url: config.databaseUrl });
+const db = await createDb({ url: config.databaseUrl, dataDir: config.dataDir });
 const applied = await migrate(db);
 if (applied.length) console.log(`Database migrations applied: ${applied.join(', ')}`);
 
@@ -32,6 +35,8 @@ const ctx: Ctx = {
   now: () => new Date(),
   publicUrl: config.publicUrl,
   fullVerification: !!config.millionVerifierKey,
+  phone: createPhoneClient(),
+  calendar: config.serviceAccountJson && !config.dryRun ? new GoogleCalendarClient() : undefined,
 };
 
 const app = express();
@@ -43,24 +48,26 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   next();
 });
-app.use(express.json({ limit: '25mb' }));
+// Meta signs the exact bytes, so those are kept for its requests
+app.use(express.json({ limit: '25mb', verify: (req: any, _res, buf) => { if (req.url?.startsWith('/meta/')) req.rawBody = buf; } }));
 app.use(express.urlencoded({ extended: false }));
 
 app.get('/healthz', (_req, res) => res.json({ ok: true }));
 app.use(publicRouter(ctx));
 app.use('/n', newsletterPublicRouter(ctx));
+app.use(crmPublicRouter(ctx));
 app.use('/api', apiRouter(ctx));
 if (config.apiKey) mountMcp(app, db);
 
 const clientDir = path.resolve('dist/client');
 if (fs.existsSync(clientDir)) {
   app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
-  app.get(/^\/(?!api\/|u\/|t\/|n\/).*/, (_req, res) => {
+  app.get(/^\/(?!api\/|u\/|t\/|n\/|f\/|book\/|cancel\/|uc\/|tw\/|meta\/).*/, (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(clientDir, 'index.html'));
   });
 }
 
-app.listen(config.port, () => console.log(`Outreach app listening on port ${config.port}`));
+app.listen(config.port, () => console.log(`Conversion Hub listening on port ${config.port}`));
 startWorker(ctx, { usePgLock: !!config.databaseUrl });
 

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useLoad, Page, Badge, Alert } from '../ui';
 import { api } from '../api';
+import { toast } from '../dialogs';
+import { useNavigate } from 'react-router-dom';
 
 export function Leads({ verifier }: { verifier: boolean }) {
+  const nav = useNavigate();
   const [q, setQ] = useState('');
   const [v, setV] = useState('');
   const [page, setPage] = useState(0);
   const { data, reload } = useLoad<any>(`/leads?page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}${v ? `&verification=${v}` : ''}`, []);
   const stat = (k: string) => data?.stats.find((s: any) => s.verification_status === k)?.n ?? 0;
   return (
-    <Page title="Leads">
+    <Page title="Cold leads" intro="People from your email campaigns. When someone is interested, turn them into a contact.">
       {!verifier && (
         <div className="mb-4">
           <Alert tone="warn">No email verification service connected. Leads only get a basic check (format, domain, disposable). Add a MillionVerifier API key to fully verify every address and keep bounces under 2%.</Alert>
@@ -35,7 +38,7 @@ export function Leads({ verifier }: { verifier: boolean }) {
                 <td className="td"><Badge value={l.verification_status} />{l.verification_detail && <div className="text-xs text-slate-500">{l.verification_detail}</div>}</td>
                 <td className="td"><Badge value={l.interest} /></td>
                 <td className="td max-w-64 truncate text-xs text-slate-500" title={l.campaigns}>{l.campaigns}</td>
-                <td className="td text-right"><button className="text-xs text-slate-500 hover:text-brand" onClick={async () => { await api('/leads/reverify', { body: { ids: [l.id] } }); reload(); }}>Re-verify</button></td>
+                <td className="td text-right whitespace-nowrap"><button className="mr-4 text-sm font-semibold text-brand-deep hover:underline" onClick={async () => { try { const c = await api('/crm/contacts/from-lead', { body: { lead_id: l.id } }); nav(`/contacts/${c.id}`); } catch (e: any) { toast(e.message, 'error'); } }}>Make contact</button><button className="text-xs text-slate-500 hover:text-brand" onClick={async () => { await api('/leads/reverify', { body: { ids: [l.id] } }); reload(); }}>Re-verify</button></td>
               </tr>
             ))}
           </tbody>
